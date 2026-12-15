@@ -33,5 +33,9 @@ exclude = [
 module = ["rest_framework.*"]
 disable_error_code = ["import-untyped"]
 
+[[tool.mypy.overrides]]
+module = ["config.urls"]
+disable_error_code = ["untyped-decorator"]
+
 [tool.django-stubs]
 django_settings_module = "config.settings"

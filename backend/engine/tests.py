@@ -4,7 +4,7 @@ from rest_framework.test import APIClient
 
 
 @pytest.mark.django_db
-def test_health_endpoint():
+def test_health_endpoint() -> None:
     client = APIClient()
 
     response = client.get(reverse("health"))
