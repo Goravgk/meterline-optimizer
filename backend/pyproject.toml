@@ -29,5 +29,9 @@ exclude = [
     ".venv/",
 ]
 
+[[tool.mypy.overrides]]
+module = ["rest_framework.*"]
+disable_error_code = ["import-untyped"]
+
 [tool.django-stubs]
 django_settings_module = "config.settings"
