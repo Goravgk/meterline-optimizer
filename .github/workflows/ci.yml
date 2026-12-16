@@ -48,7 +48,8 @@ jobs:
         run: ruff check backend
 
       - name: Mypy
-        run: mypy backend
+        run: mypy .
+        working-directory: backend
 
       - name: Pytest
         run: pytest backend
