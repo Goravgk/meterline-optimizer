@@ -100,7 +100,7 @@ def test_invalid_quality_requirement(workload):
     "value",
     [
         "not-a-list",
-        [1, 2],
+        list((1, 2)),
         None,
         {},
     ],
@@ -114,4 +114,4 @@ def test_invalid_inferred_fields(workload, value):
 
 def test_non_dictionary_workload():
     with pytest.raises(WorkloadValidationError):
-        _validate_workload(None)
+        _validate_workload(None)  # type: ignore[arg-type]

@@ -1,3 +1,8 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+pythonpath = ["."]
+
 [tool.ruff]
 line-length = 88
 target-version = "py311"
@@ -36,6 +41,11 @@ disable_error_code = ["import-untyped"]
 [[tool.mypy.overrides]]
 module = ["config.urls"]
 disable_error_code = ["untyped-decorator"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
 
 [tool.django-stubs]
 django_settings_module = "config.settings"
