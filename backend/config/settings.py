@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "corsheaders",
     "engine",
+    "intake",
 ]
 
 MIDDLEWARE = [
@@ -66,16 +67,35 @@ DATABASES = {
     }
 }
 
-CORS_ALLOWED_ORIGINS = os.getenv(
-    "CORS_ALLOWED_ORIGINS",
-    "http://localhost:5173",
-).split(",")
+CACHES = {
+    "default": {
+        "BACKEND": (
+            "django.core.cache.backends.locmem.LocMemCache"
+        ),
+        "LOCATION": "intake-throttle-cache",
+    }
+}
+
+TRUSTED_PROXY_IPS = [
+    "127.0.0.1/32",
+]
 
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.AllowAny",
     ],
+
+    "DEFAULT_THROTTLE_RATES": {
+        "intake": "10/hour",
+    },
 }
+
+
+CORS_ALLOWED_ORIGINS = os.getenv(
+    "CORS_ALLOWED_ORIGINS",
+    "http://localhost:5173",
+).split(",")
+
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
