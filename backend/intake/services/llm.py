@@ -2,6 +2,7 @@ import json
 import os
 from dataclasses import dataclass
 from typing import Any
+
 from openai import OpenAI
 
 OPENAI_MODEL = "gpt-4o-mini"
@@ -62,13 +63,15 @@ RULES:
 3. Estimate missing numerical values reasonably
    based on the workload description.
 
-4. Record every inferred field in inferred_fields.
+4. Record ONLY inferred numeric fields in inferred_fields, restricted to:
+   requests_per_month, avg_input_tokens, avg_output_tokens,
+   cached_prefix_ratio, batch_eligible_ratio.
 
-5. Infer provider, model, task_type and quality_req
-   only according to documented defaults.
+5. Infer provider, model, task_type, and quality_req according to
+   documented defaults, but never include them in inferred_fields.
 
-6. Never include id in inferred_fields.
-   The backend generates and validates UUIDs.
+6. Never include id or name in inferred_fields.
+   The backend normalizes missing or invalid UUIDs.
 
 7. Use exact snake_case field names.
 

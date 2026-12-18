@@ -35,14 +35,9 @@ QualityRequirement = Literal[
 
 
 InferredField = Literal[
-    "name",
-    "provider",
-    "model",
     "requests_per_month",
     "avg_input_tokens",
     "avg_output_tokens",
-    "task_type",
-    "quality_req",
     "cached_prefix_ratio",
     "batch_eligible_ratio",
 ]
@@ -118,7 +113,6 @@ class WorkloadLineSchema(BaseModel):
         Generate a new UUID for missing, empty,
         or invalid LLM-generated identifiers.
         """
-
         if not isinstance(value, str) or not value.strip():
             return str(uuid.uuid4())
 
@@ -135,7 +129,6 @@ class WorkloadLineSchema(BaseModel):
         value: str,
     ) -> str:
         """Reject empty name and model values."""
-
         value = value.strip()
 
         if not value:

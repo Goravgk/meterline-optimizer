@@ -1,14 +1,14 @@
 import logging
 from typing import Any
+
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from intake.serializers import IntakeParseSerializer
-from intake.throttles import IntakeIPThrottle
 from intake.services.parser import parse_intake_description
-
+from intake.throttles import IntakeIPThrottle
 
 logger = logging.getLogger(__name__)
 

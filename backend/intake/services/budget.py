@@ -1,5 +1,4 @@
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
 from intake.models import (
@@ -8,7 +7,6 @@ from intake.models import (
     DailyApiSpend,
     validate_usd_amount,
 )
-
 
 ZERO_USD = Decimal("0.000000")
 
@@ -61,7 +59,7 @@ def can_afford_request(
 def reserve_budget(
     estimated_cost_usd: Decimal,
     timeout_minutes: int = 10,
-) -> Optional[DailyApiReservation]:
+) -> DailyApiReservation | None:
     """
     Expire stale reservations and reserve estimated API cost.
 

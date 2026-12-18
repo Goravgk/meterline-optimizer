@@ -1,10 +1,11 @@
 from django.contrib import admin
+from django.http import HttpRequest
 
 from intake.models import DailyApiReservation, DailyApiSpend
 
 
 @admin.register(DailyApiSpend)
-class DailyApiSpendAdmin(admin.ModelAdmin):
+class DailyApiSpendAdmin(admin.ModelAdmin): 
     list_display = (
         "date",
         "total_spend_usd",
@@ -23,15 +24,17 @@ class DailyApiSpendAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
-    def has_add_permission(self, request):
+    def has_add_permission(self, request: HttpRequest) -> bool:
         return False
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self, request: HttpRequest, obj: DailyApiSpend | None = None
+    ) -> bool:
         return False
 
 
 @admin.register(DailyApiReservation)
-class DailyApiReservationAdmin(admin.ModelAdmin):
+class DailyApiReservationAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
     list_display = (
         "id",
         "daily_spend",
@@ -57,8 +60,10 @@ class DailyApiReservationAdmin(admin.ModelAdmin):
         "completed_at",
     )
 
-    def has_add_permission(self, request):
+    def has_add_permission(self, request: HttpRequest) -> bool:
         return False
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(
+        self, request: HttpRequest, obj: DailyApiReservation | None = None
+    ) -> bool:
         return False

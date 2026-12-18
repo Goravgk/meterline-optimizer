@@ -1,14 +1,14 @@
-import uuid
+from __future__ import annotations
 
-from datetime import date, timedelta, timezone as datetime_timezone
+import uuid
+from datetime import UTC, timedelta
+from datetime import date as date_type
 from decimal import Decimal, InvalidOperation
-from typing import Optional
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
-
 
 DAILY_BUDGET_CAP_USD = Decimal("4.80")
 ZERO_USD = Decimal("0.000000")
@@ -20,11 +20,9 @@ DEFAULT_EXECUTION_TIMEOUT_MINUTES = 10
 RESERVATION_BATCH_SIZE = 500
 
 
-def get_utc_today() -> date:
+def get_utc_today() -> date_type:
     """Return the current UTC date."""
-    return timezone.now().astimezone(
-        datetime_timezone.utc
-    ).date()
+    return timezone.now().astimezone(UTC).date()
 
 
 def validate_usd_amount(
@@ -47,7 +45,8 @@ def validate_usd_amount(
     if not allow_zero and amount_decimal == ZERO_USD:
         raise ValueError("USD amount must be positive.")
 
-    if amount_decimal.as_tuple().exponent < -6:
+    exponent = amount_decimal.as_tuple().exponent
+    if not isinstance(exponent, int) or exponent < -6:
         raise ValueError(
             "USD amount supports maximum 6 decimal places."
         )
@@ -58,7 +57,6 @@ def validate_usd_amount(
         )
 
     return amount_decimal
-
 
 class DailyApiSpend(models.Model):
 
@@ -129,11 +127,12 @@ class DailyApiSpend(models.Model):
         )
 
     @classmethod
-    def get_utc_today(cls) -> date:
+    def get_utc_today(cls) -> date_type:
         return get_utc_today()
 
+
     @classmethod
-    def get_today_record(cls) -> "DailyApiSpend":
+    def get_today_record(cls) -> DailyApiSpend:
         today = get_utc_today()
 
         record, _ = cls.objects.get_or_create(
@@ -172,7 +171,7 @@ class DailyApiSpend(models.Model):
         cls,
         amount_usd: Decimal,
         timeout_minutes: int = DEFAULT_RESERVATION_TIMEOUT_MINUTES,
-    ) -> Optional["DailyApiReservation"]:
+    ) -> DailyApiReservation | None:
 
         amount_usd = validate_usd_amount(amount_usd)
 
@@ -404,7 +403,7 @@ class DailyApiReservation(models.Model):
         cls,
         reservation_id: uuid.UUID,
         execution_timeout_minutes: int = DEFAULT_EXECUTION_TIMEOUT_MINUTES,
-    ) -> "DailyApiReservation":
+    ) -> DailyApiReservation:
 
         if execution_timeout_minutes <= 0:
             raise ValueError(
@@ -454,7 +453,7 @@ class DailyApiReservation(models.Model):
         cls,
         reservation_id: uuid.UUID,
         actual_cost_usd: Decimal,
-    ) -> "DailyApiReservation":
+    ) -> DailyApiReservation:
 
         actual_cost_usd = validate_usd_amount(
             actual_cost_usd,
@@ -479,7 +478,7 @@ class DailyApiReservation(models.Model):
 
             daily_record = (
                 DailyApiSpend.objects.select_for_update().get(
-                    pk=reservation.daily_spend_id
+                    pk=reservation.daily_spend.pk
                 )
             )
 
@@ -525,7 +524,7 @@ class DailyApiReservation(models.Model):
         cls,
         reservation_id: uuid.UUID,
         execution_stopped: bool = False,
-    ) -> "DailyApiReservation":
+    ) -> DailyApiReservation:
 
         with transaction.atomic():
 
@@ -549,7 +548,7 @@ class DailyApiReservation(models.Model):
 
             daily_record = (
                 DailyApiSpend.objects.select_for_update().get(
-                    pk=reservation.daily_spend_id
+                    pk=reservation.daily_spend.pk
                 )
             )
 
@@ -587,7 +586,7 @@ class DailyApiReservation(models.Model):
     def expire(
         cls,
         reservation_id: uuid.UUID,
-    ) -> "DailyApiReservation":
+    ) -> DailyApiReservation:
 
         with transaction.atomic():
 
@@ -613,7 +612,7 @@ class DailyApiReservation(models.Model):
 
             daily_record = (
                 DailyApiSpend.objects.select_for_update().get(
-                    pk=reservation.daily_spend_id
+                    pk=reservation.daily_spend.pk
                 )
             )
 

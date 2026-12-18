@@ -1,15 +1,14 @@
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
-from intake.schemas import WorkloadLineSchema
-from intake.services.llm import extract_workloads
 
+from intake.schemas import WorkloadLineSchema
 from intake.services.guardrails import (
-    reserve_intake_budget,
-    start_intake_execution,
     complete_intake_execution,
     release_intake_reservation,
+    reserve_intake_budget,
+    start_intake_execution,
 )
-
+from intake.services.llm import extract_workloads
 
 MAX_DESCRIPTION_LENGTH = 1500
 

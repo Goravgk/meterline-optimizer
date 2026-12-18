@@ -3,7 +3,6 @@ from django.urls import path
 
 from intake.views import IntakeParseView
 
-
 app_name = "intake"
 
 urlpatterns = [

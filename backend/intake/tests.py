@@ -1,14 +1,13 @@
 import json
 from collections.abc import Iterator
 from decimal import Decimal
+from typing import Any
 from unittest.mock import MagicMock, patch
 
-import httpx
 import pytest
 from django.core.cache import cache
 from django.urls import reverse
 from openai import APITimeoutError
-from rest_framework.response import Response
 from rest_framework.test import APIClient
 
 from intake.models import (
@@ -81,13 +80,14 @@ def post_valid_workload(
     api_client: APIClient,
     intake_url: str,
     description: str = "Support bot workload.",
-) -> Response:
+) -> Any:
     """Submit a standard valid workload request."""
     return api_client.post(
         intake_url,
         {"description": description},
         format="json",
     )
+
 
 @pytest.mark.django_db
 @patch("intake.services.llm.get_openai_client")
@@ -211,9 +211,8 @@ def test_openai_timeout_fallback(
     mock_client = MagicMock()
     mock_get_client.return_value = mock_client
 
-    dummy_request = httpx.Request("POST", "https://openai.com")
     mock_client.chat.completions.create.side_effect = APITimeoutError(
-        request=dummy_request
+        request=MagicMock()
     )
 
     response = post_valid_workload(
