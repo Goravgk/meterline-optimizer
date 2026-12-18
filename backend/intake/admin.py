@@ -5,7 +5,7 @@ from intake.models import DailyApiReservation, DailyApiSpend
 
 
 @admin.register(DailyApiSpend)
-class DailyApiSpendAdmin(admin.ModelAdmin): 
+class DailyApiSpendAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
     list_display = (
         "date",
         "total_spend_usd",
