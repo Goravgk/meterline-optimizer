@@ -1,64 +1,101 @@
-import './App.css'
+import { useState, useCallback } from "react";
+import { useWorkloads } from "./hooks/useWorkloads";
+import { useSavingsCalculation } from "./hooks/useSavingsCalculation";
+import IntakePanel from "./components/intake/IntakePanel";
+import ResultsDashboard from "./components/results/ResultsDashboard";
 
-export default function App() {
+function App() {
+  const {
+    workloads,
+    setWorkloads,
+    addWorkload,
+    updateWorkload,
+    deleteWorkload,
+    duplicateWorkload,
+    clearWorkloads,
+    storageError,
+  } = useWorkloads();
+
+  const {
+    results,
+    loading,
+    error,
+    calculateSavings,
+    resetResults,
+  } = useSavingsCalculation();
+
+  const [showResults, setShowResults] = useState(false);
+
+  const handleContinue = useCallback(
+    async (reviewedWorkloads) => {
+      const calculationResults =
+        await calculateSavings(reviewedWorkloads);
+
+      if (calculationResults) {
+        setShowResults(true);
+      }
+    },
+    [calculateSavings]
+  );
+
+  const handleBackToEdit = useCallback(() => {
+    resetResults();
+    setShowResults(false);
+  }, [resetResults]);
+
   return (
-    <main className="min-h-screen bg-zinc-950 text-white">
-      <nav className="border-b border-zinc-800 px-8 py-5">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <h1 className="text-xl font-bold tracking-tight">
-            AI Cost Optimizer
-          </h1>
-          <span className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-400">
-            Early Access
-          </span>
+    <>
+      {showResults && results ? (
+        <ResultsDashboard
+          results={results}
+          onBackToEdit={handleBackToEdit}
+        />
+      ) : (
+        <IntakePanel
+          workloads={workloads}
+          setWorkloads={setWorkloads}
+          addWorkload={addWorkload}
+          updateWorkload={updateWorkload}
+          deleteWorkload={deleteWorkload}
+          duplicateWorkload={duplicateWorkload}
+          clearWorkloads={clearWorkloads}
+          storageError={storageError}
+          calculating={loading}
+          onContinue={handleContinue}
+        />
+      )}
+
+      {loading && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-blue-800 bg-blue-950 px-6 py-3 text-sm font-semibold text-white shadow-lg"
+        >
+          Calculating your AI savings...
         </div>
-      </nav>
+      )}
 
-      <section className="mx-auto max-w-6xl px-8 py-24">
-        <p className="mb-4 text-sm font-medium text-indigo-400">
-          INTELLIGENT AI SPEND MANAGEMENT
-        </p>
+      {error && !loading && (
+        <div
+          role="alert"
+          className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 rounded-lg border border-red-800 bg-white p-4 text-sm font-semibold text-red-900 shadow-lg"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <p>{error}</p>
 
-        <h2 className="max-w-3xl text-5xl font-bold leading-tight tracking-tight">
-          Optimize your AI costs.
-          <span className="text-zinc-500">
-            {" "}Without compromising quality.
-          </span>
-        </h2>
-
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-400">
-          Understand your AI workload, compare model costs, and discover
-          smarter ways to optimize your LLM spending.
-        </p>
-
-        <div className="mt-10 flex flex-wrap gap-4">
-          <span className="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold">
-            Workload optimization
-          </span>
-          <span className="rounded-lg border border-zinc-700 px-5 py-3 text-sm text-zinc-300">
-            Multi-provider support
-          </span>
-        </div>
-
-        <div className="mt-20 grid gap-4 sm:grid-cols-3">
-          {[
-            ["01", "Analyze", "Understand your current AI workload."],
-            ["02", "Compare", "Evaluate models across providers."],
-            ["03", "Optimize", "Find cost-efficient alternatives."]
-          ].map(([number, title, description]) => (
-            <div
-              key={number}
-              className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6"
+            <button
+              type="button"
+              onClick={resetResults}
+              aria-label="Dismiss calculation error"
+              className="shrink-0 rounded px-2 py-1 font-bold text-red-900 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-700"
             >
-              <p className="text-sm text-indigo-400">{number}</p>
-              <h3 className="mt-4 text-xl font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                {description}
-              </p>
-            </div>
-          ))}
+              ×
+            </button>
+          </div>
         </div>
-      </section>
-    </main>
+      )}
+    </>
   );
 }
+
+export default App;
