@@ -6,11 +6,17 @@ import {
   QUALITY_REQUIREMENTS,
 } from "../../utils/workloadDefaults";
 
+import InferredBadge from "../intake/InferredBadge";
+
 export default function WorkloadLineForm({
   workload,
   onChange,
 }) {
   const formId = useId();
+
+  const inferredFields = Array.isArray(workload.inferred_fields)
+    ? workload.inferred_fields
+    : [];
 
   const updateField = (field, value) => {
     onChange({
@@ -22,10 +28,23 @@ export default function WorkloadLineForm({
     "w-full rounded-lg border border-gray-500 bg-white px-3 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2";
 
   const labelClass =
-    "mb-1.5 block text-sm font-semibold text-gray-800";
+    "text-sm font-semibold text-gray-800";
 
   const errorClass =
     "mt-1 text-sm font-medium text-red-800";
+
+  const renderFieldLabel = (field, label, id) => (
+    <div className="mb-1.5 flex flex-wrap items-center gap-2">
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+
+      <InferredBadge
+        field={field}
+        inferredFields={inferredFields}
+      />
+    </div>
+  );
 
   const renderTextField = (
     field,
@@ -36,12 +55,11 @@ export default function WorkloadLineForm({
 
     return (
       <div>
-        <label htmlFor={id} className={labelClass}>
-          {label}
-        </label>
+        {renderFieldLabel(field, label, id)}
 
         <input
           id={id}
+          name={field}
           type="text"
           value={workload[field] ?? ""}
           placeholder={placeholder}
@@ -84,15 +102,11 @@ export default function WorkloadLineForm({
 
       const numericValue = Number(rawValue);
 
-      if (!Number.isFinite(numericValue)) {
-        return;
-      }
-
-      if (numericValue < min) {
-        return;
-      }
-
-      if (max !== undefined && numericValue > max) {
+      if (
+        !Number.isFinite(numericValue) ||
+        numericValue < min ||
+        (max !== undefined && numericValue > max)
+      ) {
         return;
       }
 
@@ -107,12 +121,11 @@ export default function WorkloadLineForm({
 
     return (
       <div>
-        <label htmlFor={id} className={labelClass}>
-          {label}
-        </label>
+        {renderFieldLabel(field, label, id)}
 
         <input
           id={id}
+          name={field}
           type="number"
           min={min}
           max={max}
@@ -128,7 +141,11 @@ export default function WorkloadLineForm({
         />
 
         {isInvalid && (
-          <p id={errorId} className={errorClass} role="alert">
+          <p
+            id={errorId}
+            className={errorClass}
+            role="alert"
+          >
             {max !== undefined
               ? `Enter a value between ${min} and ${max}.`
               : `Enter a value greater than or equal to ${min}.`}
@@ -147,12 +164,11 @@ export default function WorkloadLineForm({
 
     return (
       <div>
-        <label htmlFor={id} className={labelClass}>
-          {label}
-        </label>
+        {renderFieldLabel(field, label, id)}
 
         <select
           id={id}
+          name={field}
           value={workload[field] ?? ""}
           onChange={(event) =>
             updateField(field, event.target.value)
